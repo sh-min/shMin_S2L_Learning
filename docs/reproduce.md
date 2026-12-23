@@ -111,3 +111,19 @@ bash scripts/s1.sh top
 - [ARCTIC 전처리](../arctic_preprocess/README.md)는 `ARCTIC_ROOT` 아래의 `arctic_data/data`와 `body_models/mano`를 사용한다. 기본값은 `datasets/arctic`이다. 관절 물체 학습은 [네트워크 안내](../contactnet/README.md)를 따른다.
 - [Robotiq 전처리](../robotiq_preprocess/README.md)는 기구 형상과 접근 방향을 검사해 두 패드 후보를 만든다. 그리퍼 혼합 실험을 실행할 때 준비한다.
 - `bash scripts/test.sh all`은 위 세 Python 환경에서 네트워크, 전처리와 MuJoCo 검사를 차례로 실행한다. 로컬에 처리된 자료가 있으면 조건 수와 저장된 힘 계산 결과도 대조한다.
+
+## 6. 그리퍼 접점과 영상
+
+[혼합 도구 학습](../contactnet/README.md)과 [시연 변환](../demo_transfer/README.md)을 마치고, 시연별 모델 예측과 도구 형상이 준비된 환경에서 실행한다. [그림 생성 코드](../scripts/render_gripper.cjs)는 `enriched/predictions.jsonl`의 검증 기록, 실물 하중 재채점 자료, `figures/contact-viewer.html`에 들어 있는 기구 형상을 대조한다. Node.js에서 `esbuild`, `three`, `playwright`를 불러올 수 있어야 한다.
+
+```bash
+export NODE_PATH="$CONTACT_TRANSFER/web/node_modules"
+"$CONTACTNET_PYTHON" -m demo_transfer.verify enriched
+"$CONTACTNET_PYTHON" -m demo_transfer.gravity enriched
+"$CONTACTNET_PYTHON" -m demo_transfer.webdata
+node scripts/render_gripper.cjs
+```
+
+결과는 `runs/demo_middle/s1_finetune/top_contacts/K03-gripper.png`에 저장된다. 같은 키프레임의 라운드팁 결과와 나란히 보기 위한 경로다. 그리퍼 예측에는 S1 파인튜닝 가중치를 사용하지 않는다. 위쪽 그림은 상판을 위에서 본 투영이고, 아래쪽 그림은 양쪽 패드가 닿은 서로 다른 높이를 보여 준다. 접점 간격은 메시 위의 두 점으로 계산한다.
+
+외력 시험 영상은 별도 `axis8` 실험이다. `runs/demo_middle/mujoco/`의 `match/K06_axis8_standard`, `match/K04_axis8_standard`, `tip_norm/K06_9.75`, `tip_norm/K04_9.75`에 시뮬레이션 장면과 궤적이 있으면 [영상 생성기](../demo_transfer/mj_movie.py)에 `--kind weight`를 지정해 `weight-comparison.mp4`를 생성할 수 있다. 이 사례는 한 방향 시험이며 전 방향 성공률을 나타내지 않는다.

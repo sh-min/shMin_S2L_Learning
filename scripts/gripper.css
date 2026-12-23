@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;color:#18334a;background:#fff;font:17px/1.5 "Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums}
+main{width:1260px;padding:36px 42px 32px}
+header,.legend,.label,.line,.score,.coord{display:flex;align-items:center;justify-content:space-between}
+.kicker,.aside{font-size:16px;font-weight:550;color:#496680}
+.aside{text-align:right;line-height:1.65}
+h1,h2,p{margin:0;letter-spacing:-.04em}
+h1{font-size:32px;margin-top:4px}
+h2{font-size:22px;margin:9px 0 13px}
+.legend{gap:25px;justify-content:flex-start;margin:21px 0 16px;font-size:16px}
+.hand{color:#a32f6b}.grip{color:#ad4300}.tip{color:#175dba}
+.muted{margin-left:auto;color:#52687b}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.view{border-top:2px solid #254966;display:flex;flex-direction:column}
+.label{margin:11px 0 12px}
+.label strong{font-size:21px}
+.label span{color:#345675;font-weight:500}
+.map{display:block;width:100%;height:auto;border-radius:10px}
+.list{padding:7px 0;flex:1}
+.line{font-size:16px;padding:7px 3px;border-bottom:1px solid #e2e8ed}
+.line b{width:49px}
+.line span:nth-child(2){flex:1}
+.score{font-size:16px;padding:7px 2px}
+.score b{font-size:20px}
+.close{display:grid;grid-template-columns:634px 1fr;gap:29px;align-items:center;padding-top:25px;margin-top:17px;border-top:1px solid #cad8df}
+.coord{display:grid;grid-template-columns:47px 82px 1fr;border-top:1px solid #d9e3eb;padding:10px 0}
+.coord b{color:#ad4300}
+.coord span:last-child{text-align:right}
+.note p{margin-top:11px;font-size:16px;line-height:1.75;word-break:keep-all}
+footer{margin-top:19px;font-size:15px;line-height:1.9;color:#445f72}
+footer strong{color:#18334a}
