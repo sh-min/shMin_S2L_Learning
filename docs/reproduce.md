@@ -127,3 +127,5 @@ node scripts/render_gripper.cjs
 결과는 `runs/demo_middle/s1_finetune/top_contacts/K03-gripper.png`에 저장된다. 같은 키프레임의 라운드팁 결과와 나란히 보기 위한 경로다. 그리퍼 예측에는 S1 파인튜닝 가중치를 사용하지 않는다. 위쪽 그림은 상판을 위에서 본 투영이고, 아래쪽 그림은 양쪽 패드가 닿은 서로 다른 높이를 보여 준다. 접점 간격은 메시 위의 두 점으로 계산한다.
 
 외력 시험 영상은 별도 `axis8` 실험이다. `runs/demo_middle/mujoco/`의 `match/K06_axis8_standard`, `match/K04_axis8_standard`, `tip_norm/K06_9.75`, `tip_norm/K04_9.75`에 시뮬레이션 장면과 궤적이 있으면 [영상 생성기](../demo_transfer/mj_movie.py)에 `--kind weight`를 지정해 `weight-comparison.mp4`를 생성할 수 있다. 이 사례는 한 방향 시험이며 전 방향 성공률을 나타내지 않는다.
+
+시뮬레이션 기록이 모두 준비된 경우 `python -m demo_transfer.gripper_points`로 상판의 점별 좌표를 저장할 수 있다. `gripper-points.csv`에는 혼합 도구 모델이 예측한 66개 조건의 패드와 팁 접점 296개가 들어간다. 이 파일은 원본의 반복 프레임을 포함한다. `gripper-video-points.csv`에는 K06과 K04 영상의 네 시뮬레이션에서 사용한 접점과 측정 결과가 들어간다. 한 시험의 접점 5개에는 동일한 변위와 통과 여부가 반복된다.
