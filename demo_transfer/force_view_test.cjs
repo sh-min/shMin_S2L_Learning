@@ -1,0 +1,53 @@
+const path=require("path"),fs=require("fs"),assert=require("node:assert/strict")
+const {chromium}=require("playwright"),{pathToFileURL}=require("url")
+const dir=path.resolve(__dirname,"../runs/demo_middle/condex")
+;(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||"/usr/bin/google-chrome",args:["--enable-unsafe-swiftshader","--use-angle=swiftshader","--disable-dev-shm-usage","--disable-background-networking"]})
+ const errs=[],cases=[]
+ try{
+   const page=await browser.newPage({viewport:{width:1440,height:1080},offline:true})
+   page.on("pageerror",e=>errs.push(String(e)))
+   page.on("request",r=>{if(!r.url().startsWith("file:"))errs.push(r.url().slice(0,80))})
+   await page.goto(pathToFileURL(path.join(dir,"force-viewer.html")).href)
+   await page.waitForFunction(()=>document.body.dataset.ready==="2520",undefined,{timeout:22000})
+   const markers=async()=>await page.locator("#cards article").evaluateAll(l=>l.map(z=>z.dataset.pass==='true'))
+   const adjust=async(id,val)=>page.locator("#"+id).evaluate((s,v)=>{s.value=v;s.dispatchEvent(new Event("input"))},String(val))
+   const snapshot=async(w,h,name)=>{
+     await page.setViewportSize({width:w,height:h})
+     await page.waitForTimeout(300)
+     const line=await page.evaluate(()=>({width:document.body.scrollWidth,off:[...document.querySelectorAll("button,article,.row,canvas,.status,#matrix")].filter(x=>x.scrollWidth>x.clientWidth+2).map(x=>x.className+" "+x.id),tiles:document.querySelectorAll("#matrix button").length,mask:[...document.querySelectorAll("article")].map(e=>e.dataset.pass)}))
+     cases.push(line);console.log(name,JSON.stringify(line))
+     await page.screenshot({path:path.join(dir,"force-traces/"+name+".png"),fullPage:true})
+     assert(line.width<=w+1);assert.equal(line.tiles,126);assert.deepEqual(line.off,[])
+   }
+
+   const done=async id=>page.waitForFunction(id=>document.body.dataset.loading==="no"&&(!id||id===document.body.dataset.selected),id)
+   const select=async (id,v)=>{await page.selectOption("#"+id,v);await done(null)}
+   await done("19-4-nx")
+   assert.deepEqual(await markers(),[false,false,true])
+   await snapshot(1440,1040,"viewer")
+   await page.click('[data-dir="px"]');await done("19-4-px")
+   assert.deepEqual(await markers(),[true,false,false])
+   await snapshot(1240,950,"viewer-plus")
+   const box=await page.locator("#cards article canvas").first().boundingBox()
+   await page.mouse.move(box.x+60,box.y+130)
+   await page.mouse.down()
+   await page.mouse.move(box.x+220,box.y+80,{steps:4});await page.mouse.up()
+   await page.click("#reset")
+   for(const dir of ["nz","pz","ny","py"]){await page.click('[data-dir="'+dir+'"]');await done("19-4-"+dir)}
+   await select("reference","original");await select("seed","17")
+   await select("tips","3");await select("variant","ahead")
+   await done("19-3-py")
+   await adjust("time",78);await snapshot(820,1100,"viewer-tablet")
+   await select("seed","37");await select("scene",{index:0})
+   await page.locator("#matrix button").last().click();await done(null)
+   assert.equal(await page.locator("#time").inputValue(),"104")
+   await snapshot(390,844,"viewer-mobile");await snapshot(320,640,"viewer-compact")
+   await page.click("#begin");await select("speed","1");await page.click("#play")
+   await page.waitForTimeout(550);await page.click("#play")
+   assert(Number(await page.locator("#time").inputValue())>1)
+   assert(await page.locator("#error").isHidden())
+   assert.deepEqual(errs,[])
+   fs.writeFileSync(path.join(dir,"force-traces/smoke.json"),JSON.stringify({cases,errs},null,2))
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

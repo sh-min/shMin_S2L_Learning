@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S1 상판 접점 비교</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --background:Canvas;
+  --foreground:CanvasText;
+  --border:color-mix(in srgb,CanvasText 17%,Canvas);
+  --muted-foreground:color-mix(in srgb,CanvasText 73%,Canvas);
+  --viz-series-1:light-dark(#1784e5,#85c4ff);
+  --viz-series-2:light-dark(#e66805,#ffad63);
+  --viz-series-3:light-dark(#1d9b60,#66dc9c);
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif;background:var(--background);color:var(--foreground)}
+main{max-width:1200px;margin:auto;padding:16px}
+h2,h3,p{margin:0}
+.viz-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 15px}
+.form-label{display:grid;gap:4px;font-size:.95rem}
+.form-select,.btn{background:var(--background);color:var(--foreground);border:1px solid var(--border);border-radius:9px;font:inherit;padding:7px 11px}
+.viz-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.btn,.form-select,summary{cursor:pointer}
+.btn[aria-pressed=true]{background:var(--foreground);color:var(--background)}
+.btn:disabled{cursor:default;opacity:.38}
+.text-small{font-size:.88rem}
+.text-muted{color:var(--muted-foreground)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{border-bottom:1px solid var(--border);font-weight:400;padding:4px 0}
+.table th{font-weight:600}
+.text-end{text-align:right}
+@media(pointer:coarse){button,select{min-height:44px}}
+</style>
+</head>
+<body>
+<main>
+<div id="s1topcontact" lang="ko">
+  <style>
+    #s1topcontact{--pre:color-mix(in srgb,var(--viz-series-1) 67%,var(--foreground));--post:color-mix(in srgb,var(--viz-series-3) 57%,var(--foreground));--hand:color-mix(in srgb,var(--viz-series-2) 70%,var(--foreground));--tint:color-mix(in srgb,var(--foreground) 6%,var(--background));font-variant-numeric:tabular-nums;line-height:1.5;word-break:keep-all;container-type:inline-size}
+    #s1topcontact .tophead{padding-right:68px;margin-bottom:12px}
+    #s1topcontact .tophead h2{font-size:1.25em;letter-spacing:-.035em;font-weight:600}
+    #s1topcontact .tophead small{font-size:.92em;color:var(--muted-foreground)}
+    #s1topcontact .choices{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;margin:11px 0 14px}
+    #s1topcontact .hold{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    #s1topcontact .group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2.2cqw,32px)}
+    #s1topcontact .sideview{min-width:0;--hue:var(--pre);border-top:2px solid var(--hue);padding-top:9px}
+    #s1topcontact .sideview.after{--hue:var(--post)}
+    #s1topcontact .titleband{display:flex;justify-content:space-between;align-items:baseline;gap:3px 10px;flex-wrap:wrap}
+    #s1topcontact .titleband h3{font-size:1.13em;color:var(--hue);font-weight:600}
+    #s1topcontact .statline{display:flex;align-items:center;justify-content:space-between;font-size:.94em;flex-wrap:wrap;gap:4px 10px;margin:5px 0 0}
+    #s1topcontact .statline b{font-size:1.05em;font-weight:600}
+    #s1topcontact .actor{font-size:.9em;color:var(--muted-foreground)}
+    #s1topcontact .canvasbox{position:relative;aspect-ratio:1.35;max-height:440px;margin:5px 0 0;touch-action:pan-y}
+    #s1topcontact canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab}
+    #s1topcontact canvas:active{cursor:grabbing}
+    #s1topcontact .legend{display:flex;gap:8px 17px;flex-wrap:wrap;align-items:center;font-size:.91em}
+    #s1topcontact .glyph{vertical-align:middle;display:inline-block;margin-right:6px;box-sizing:border-box;width:11px;height:11px;border-radius:50%}
+    #s1topcontact .glyph.demo{border:2px solid var(--hand);background:var(--background)}
+    #s1topcontact .strand{display:inline-block;width:20px;vertical-align:middle;margin-right:6px;border-top:1.5px dashed var(--foreground)}
+    #s1topcontact .key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:13px}
+    #s1topcontact .rows{display:grid;grid-template-columns:22px minmax(0,1fr) auto minmax(53px,auto);gap:0 8px;align-items:center;font-size:.92em}
+    #s1topcontact .row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;border-bottom:1px solid var(--border);padding:6px 0}
+    #s1topcontact .row.head{color:var(--muted-foreground);font-size:.92em}
+    #s1topcontact .row .pt{font-weight:600;color:var(--hue);text-align:center}
+    #s1topcontact .row span:last-child{text-align:right}
+    #s1topcontact .row.far span:last-child{color:var(--hue);font-weight:600}
+    #s1topcontact .fine{margin-top:9px;font-size:.86em;color:var(--muted-foreground);line-height:1.6}
+    #s1topcontact .marker{display:inline-flex;gap:2px;vertical-align:middle;margin-right:6px}
+    #s1topcontact .marker i{margin:0;background:var(--pre)}
+    #s1topcontact .marker i+i{background:var(--post)}
+    #s1topcontact .layout{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    #s1topcontact summary{font-weight:500;color:var(--foreground)}
+    #s1topcontact details{margin-top:10px}
+    #s1topcontact .points-table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:6px}
+    #s1topcontact .loc{margin-top:6px;font-size:.93em}
+    #s1topcontact #topmatch{overflow-wrap:anywhere;margin-top:10px}
+    @container(max-width:665px){#s1topcontact .points-table{grid-template-columns:1fr}}
+    @container(max-width:665px){#s1topcontact .group{grid-template-columns:1fr;gap:17px}#s1topcontact .canvasbox{max-height:390px}#s1topcontact .tophead{padding-right:38px}}
+  </style>
+  <div class="tophead">
+    <h2>S1 상판에서 선택한 라운드팁 접점</h2>
+    <small>12월 9일 S1A2 시연에서 두 모델이 선택한 접점과 손 부위</small>
+  </div>
+  <div class="viz-controls">
+    <label class="form-label">키프레임<select class="form-select" id="topkey"></select></label>
+    <label class="form-label">표면 후보<select class="form-select" id="topsurface"><option value="clear">팁 접근 가능</option><option value="fixed">기본 표면</option></select></label>
+    <label class="form-label">예측 단계<select class="form-select" id="toprank"><option value="0">정적 ρ로 선택</option><option value="1">네트워크 첫 후보</option></select></label>
+  </div>
+  <div class="choices">
+    <div class="hold">
+      <label for="topseed">시드</label>
+      <div><select class="form-select" id="topseed"><option>3</option><option>17</option><option>37</option></select></div>
+    </div>
+    <div class="viz-row" role="group" aria-label="라운드팁 수">
+      <span>라운드팁</span>
+      <button type="button" class="btn" id="tip3">3점</button>
+      <button type="button" class="btn" id="tip4">4점</button>
+    </div>
+    <div class="viz-row" role="group" aria-label="두 상판의 시점">
+      <span>시점</span>
+      <button type="button" class="btn" data-look="top">위</button>
+      <button type="button" class="btn" data-look="tilt">사선</button>
+      <button type="button" class="btn" data-look="bottom">아래</button>
+    </div>
+  </div>
+  <div class="legend" style="margin-bottom:12px"><span><i class="glyph demo"></i><span id="tophand"></span></span><span><span class="marker"><i class="glyph"></i><i class="glyph"></i></span>예측 접점</span><span><i class="strand"></i>담당 부위의 최근접점과 연결</span></div>
+  <div class="group" aria-live="polite">
+    <section class="sideview">
+      <div class="titleband"><h3>파인튜닝 전</h3><span class="actor">HOT3D 30 mm 모델</span></div>
+      <div class="statline"></div>
+      <div class="canvasbox"><canvas role="img" aria-label="파인튜닝 전 상판 접점의 위치"></canvas></div>
+      <div class="rows"></div>
+    </section>
+    <section class="sideview after">
+      <div class="titleband"><h3>파인튜닝 후</h3><span class="actor">S1 후보를 보강해 학습한 모델</span></div>
+      <div class="statline"></div>
+      <div class="canvasbox"><canvas role="img" aria-label="파인튜닝 후 상판 접점의 위치"></canvas></div>
+      <div class="rows"></div>
+    </section>
+  </div>
+  <div class="key text-small"><span id="topcontext"></span><span class="text-muted">거리와 좌표 단위는 mm</span></div>
+  <details>
+    <summary class="cursor-interaction">상판 좌표와 전후 이동거리</summary>
+    <div class="points-table" id="topcoords"></div>
+    <div class="loc" id="topmatch"></div>
+  </details>
+  <div class="fine">가려진 접점도 표시함. 거리는 담당 손 부위에서 가장 가까운 시연 접점까지의 3차원 거리. <span id="topdyn"></span></div>
+  <script type="application/json" id="s1topdata">DATA_TOKEN</script>
+  <script>
+  (()=>{
+    const root=document.getElementById('s1topcontact')
+    const get=k=>root.querySelector('#'+k)
+    const pack=JSON.parse(get('s1topdata').textContent),frames=pack.frames
+    const keys=Object.keys(frames).map(Number).sort((a,b)=>a-b)
+    const raw=Uint8Array.from(atob(pack.mesh),v=>v.charCodeAt(0))
+    const coords=new Int16Array(raw.buffer,0,pack.length*3)
+    const triangles=new Uint16Array(raw.buffer,pack.length*6)
+    const vs=Float32Array.from(coords,(n,i)=>n/50-(i%3===2?15:0))
+    const faces=['아랫면','옆면','윗면']
+    const units=['엄지','검지','중지','약지','새끼손가락','손바닥']
+    const panels=[...root.querySelectorAll('section.sideview')]
+    const views=[...root.querySelectorAll('[data-look]')]
+    const key=get('topkey'),seed=get('topseed'),rank=get('toprank'),surface=get('topsurface')
+    const rad=Math.PI/180
+    const presets={top:[0,90],tilt:[-22,39],bottom:[0,-90]}
+    const state={k:3,n:4,s:3,r:0,m:'clear',az:0,el:90}
+    const tag=k=>'K'+String(k).padStart(2,'0')
+    for (const k of keys) key.add(new Option(tag(k)+'  '+frames[k].side+(frames[k].data[4]?'':'  3점만'),k))
+    const dataFor=i=>frames[state.k][state.m==='fixed'?'fixed':'data'][state.n][state.s][i]
+    function refresh(){
+      const f=frames[state.k]
+      if(!f.data[state.n])state.n=3
+      seed.value=state.s;key.value=state.k;rank.value=state.r;surface.value=state.m
+      get('tip4').disabled=!f.data[4]
+      for(const n of [3,4])get('tip'+n).setAttribute('aria-pressed',String(state.n===n))
+      get('tophand').textContent='시연 '+f.side+' 접점 '+f.h.length+'개'
+      panels.forEach((p,i)=>{
+        const all=dataFor(i), [groups,rho,order]=all[state.r]
+        const maximum=Math.max(...groups.map(x=>x[6]))
+        p.querySelector('.statline').innerHTML='<span>정적 외력 여유 <b>'+(rho===null?'지지 불가':'ρ '+rho.toFixed(3)+' N')+'</b></span><span>시연과 최대 거리 <b>'+maximum.toFixed(1)+' mm</b></span>'
+        let html='<div class="row head"><span>팁</span><span>담당 손 부위</span><span>위치</span><span>거리 (mm)</span></div>'
+        const sr=[]
+        groups.forEach((q,j)=>{
+          const desc=q[4].map(k=>units[k]).join(', ')
+          html+='<div class="row'+(q[6]===maximum?' far':'')+'"><span class="pt">'+(j+1)+'</span><span>'+desc+'</span><span>'+faces[q[3]+1]+'</span><span>'+q[6].toFixed(1)+'</span></div>'
+          sr.push('팁 '+(j+1)+'의 상판 좌표 '+q.slice(0,3).map(x=>x.toFixed(1)).join(', '))
+        })
+        p.querySelector('.rows').innerHTML=html
+        p.querySelector('canvas').setAttribute('aria-label',tag(state.k)+' '+p.querySelector('h3').textContent+' '+sr.join('. '))
+      })
+      get('topcontext').textContent=state.r?'두 모델 모두 물리 검증 전의 1순위 조합':'후보 '+dataFor(0)[4]+'개 중 파인튜닝 전에는 '+dataFor(0)[0][2]+'순위, 후에는 '+dataFor(1)[0][2]+'순위를 선택'
+      get('topdyn').textContent='정적 ρ의 기준 하중은 1 N.'+(state.m==='clear'&&state.r===0?' 실제 무게에서 MuJoCo 자세 유지 시험은 전 '+dataFor(0)[2]+'/6회, 후 '+dataFor(1)[2]+'/6회 통과.':'')
+      const both=panels.map((_,i)=>dataFor(i)[state.r][0])
+      get('topcoords').innerHTML=both.map((tips,i)=>'<table class="table table-sm text-small"><thead><tr><th>'+(i?'후':'전')+'</th><th class="text-end">X</th><th class="text-end">Y</th><th class="text-end">Z</th></tr></thead><tbody>'+tips.map((q,j)=>'<tr><th>'+(j+1)+'</th>'+q.slice(0,3).map(v=>'<td class="text-end">'+v.toFixed(1)+'</td>').join('')+'</tr>').join('')+'</tbody></table>').join('')
+      const moved=[]
+      both[0].forEach((u,j)=>{
+        const h=both[1].findIndex(q=>q[4].join(',')===u[4].join(','))
+        if(h<0)return
+        const v=both[1][h],length=Math.hypot(...v.slice(0,3).map((a,k)=>u[k]-a))
+        moved.push((j===h?'팁 '+(j+1):'팁 '+(j+1)+' → '+(h+1))+' ('+length.toFixed(2)+' mm)')
+      })
+      get('topmatch').textContent=moved.length?'같은 손 부위를 맡은 점의 이동거리  '+moved.join(', '):'두 모델에서 담당 손 부위가 일치하는 팁이 없음'
+      schedule()
+    }
+    key.onchange=()=>{state.k=Number(key.value);refresh()}
+    seed.onchange=()=>{state.s=Number(seed.value);refresh()}
+    surface.onchange=()=>{state.m=surface.value;refresh()}
+    rank.onchange=()=>{state.r=Number(rank.value);refresh()}
+    for(const n of [3,4])get('tip'+n).onclick=()=>{state.n=n;refresh()}
+    for(const v of views)v.onclick=()=>{[state.az,state.el]=presets[v.dataset.look];schedule()}
+    const dummy=document.createElement('span');dummy.setAttribute('aria-hidden','true')
+    dummy.style.cssText='display:none'
+    root.append(dummy)
+    const sample=document.createElement('canvas');sample.width=sample.height=1
+    const one=sample.getContext('2d',{willReadFrequently:true})
+    function color(css){
+      dummy.style.color=css
+      one.clearRect(0,0,1,1)
+      one.fillStyle=getComputedStyle(dummy).color;one.fillRect(0,0,1,1)
+      return Array.from(one.getImageData(0,0,1,1).data).slice(0,3)
+    }
+    const rgb=v=>'rgb('+v.join(',')+')'
+    let queued=false,lastKey='',buffer
+    function schedule(){
+      if(queued)return
+      queued=true;requestAnimationFrame(()=>{queued=false;paint()})
+    }
+    function paint(){
+      const [w,h]=['clientWidth','clientHeight'].map(k=>panels[0].querySelector('.canvasbox')[k])
+      if(!w||!h)return
+      const d=Math.max(1,Math.min(2.5,devicePixelRatio||1))
+      const az=state.az*rad,el=state.el*rad,ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el)
+      const X=(x,y)=>ca*x+sa*y
+      const Y=(x,y,z)=>se*(sa*x-ca*y)-ce*z
+      const Z=(x,y,z)=>ce*(sa*x-ca*y)+se*z
+      const spanX=900*Math.abs(ca)+592*Math.abs(sa)
+      const spanY=(900*Math.abs(sa)+592*Math.abs(ca))*Math.abs(se)+32*Math.abs(ce)
+      const scale=Math.min((w-24)/spanX,(h-46)/Math.max(200,spanY))
+      const proj=q=>[w/2+scale*X(q[0],q[1]),h/2-2+scale*Y(q[0],q[1],q[2]-15)]
+      const bg=color('var(--background)'),fg=color('var(--foreground)'),hand=color('var(--hand)')
+      const pre=color('var(--pre)'),post=color('var(--post)')
+      const key=[w,h,d,state.az,state.el,fg,bg].join(',')
+      if(key!==lastKey){
+        lastKey=key
+        buffer=meshImage(w,h,d,scale,X,Y,Z,bg,fg,pre)
+      }
+      for(const v of views){let [a,e]=presets[v.dataset.look];v.setAttribute('aria-pressed',String(a===state.az&&e===state.el))}
+      panels.forEach((p,i)=>{
+        const c=p.querySelector('canvas');c.width=buffer.width;c.height=buffer.height
+        const g=c.getContext('2d');g.drawImage(buffer,0,0);g.scale(d,d)
+        overlay(g,proj,frames[state.k].h,dataFor(i)[state.r][0],w,h,scale,bg,fg,hand,i?post:pre)
+      })
+    }
+    const vn=new Float32Array(vs.length)
+    for(let j=0;j<triangles.length;j+=3){
+      const a=triangles[j]*3,b=triangles[j+1]*3,c=triangles[j+2]*3
+      const x=vs[b]-vs[a],y=vs[b+1]-vs[a+1],z=vs[b+2]-vs[a+2]
+      const p=vs[c]-vs[a],q=vs[c+1]-vs[a+1],r=vs[c+2]-vs[a+2]
+      for(const k of [a,b,c]){vn[k]+=y*r-z*q;vn[k+1]+=z*p-x*r;vn[k+2]+=x*q-y*p}
+    }
+    for(let j=0;j<vn.length;j+=3){
+      let t=Math.hypot(vn[j],vn[j+1],vn[j+2])||1
+      vn[j]/=t;vn[j+1]/=t;vn[j+2]/=t
+    }
+    function meshImage(w,h,d,s,X,Y,Z,bg,fg,sky){
+      const off=document.createElement('canvas')
+      const W=off.width=Math.round(w*d),H=off.height=Math.round(h*d)
+      const ctx=off.getContext('2d'),img=ctx.createImageData(W,H),rgba=img.data
+      const zz=new Float32Array(W*H).fill(-1e5)
+      const pv=new Float32Array(vs.length),ints=new Float32Array(vs.length/3)
+      const dark=bg[0]+bg[1]+bg[2]<370
+      for(let j=0;j<vs.length;j+=3){
+        const x=vs[j],y=vs[j+1],z=vs[j+2]
+        pv[j]=d*(w/2+s*X(x,y));pv[j+1]=d*(h/2-2+s*Y(x,y,z));pv[j+2]=Z(x,y,z)
+        const nx=vn[j],ny=vn[j+1],nz=vn[j+2]
+        const light=-.34*X(nx,ny)-.55*Y(nx,ny,nz)+.76*Z(nx,ny,nz)
+        const tilt=Math.max(0,Math.min(1,1-Z(nx,ny,nz)))
+        let f=.128+.34*(.77-light)+.074*tilt+.02*(x/400+.8*y/280)
+        if(dark)f=.2+.19*light-.04*tilt
+        ints[j/3]=Math.max(.07,Math.min(.65,f))
+      }
+      for(let j=0;j<triangles.length;j+=3){
+        let a=triangles[j]*3,b=triangles[j+1]*3,c=triangles[j+2]*3
+        const ax=pv[a],ay=pv[a+1],az=pv[a+2],bx=pv[b],by=pv[b+1],cx=pv[c],cy=pv[c+1]
+        const div=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+        if(Math.abs(div)<1e-7)continue
+        const x0=Math.max(1,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(W-2,Math.floor(Math.max(ax,bx,cx)))
+        const y0=Math.max(1,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(H-2,Math.floor(Math.max(ay,by,cy)))
+        const i0=ints[a/3],i1=ints[b/3],i2=ints[c/3]
+        for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+          const p=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/div
+          if(p<-.0001)continue
+          const q=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/div,r=1-p-q
+          if(q<-.0001||r<-.0001)continue
+          const n=y*W+x,z=p*az+q*pv[b+2]+r*pv[c+2]
+          if(z<=zz[n])continue
+          zz[n]=z
+          let amount=p*i0+q*i1+r*i2
+          const ptr=n*4
+          for(let ch=0;ch<3;ch++)rgba[ptr+ch]=bg[ch]*(1-amount)+(.76*fg[ch]+.24*sky[ch])*amount
+          rgba[ptr+3]=255
+        }
+      }
+      for(let n=W+2;n<W*(H-1)-1;n++){
+        if(zz[n]<-99999)continue
+        if(zz[n-W]<-99999||zz[n+W]<-99999||zz[n-1]<-99999||zz[n+1]<-99999){
+          for(let ch=0;ch<3;ch++)rgba[n*4+ch]=fg[ch]*.37+rgba[n*4+ch]*.63
+        }
+      }
+      ctx.putImageData(img,0,0)
+      return off
+    }
+    function overlay(g,proj,human,groups,w,h,s,bg,fg,hand,hue){
+      const hh=human.map(proj),pp=groups.map(proj)
+      const ink=rgb(fg),base=rgb(bg),paint=rgb(hue),size=w<370?10:11
+      const mix=(a,b,z)=>rgb(a.map((n,i)=>Math.round(n*(1-z)+b[i]*z)))
+      function circle(x,y,r,fill,stroke,lw){
+        g.beginPath();g.arc(x,y,r,0,2*Math.PI)
+        if(fill){g.fillStyle=fill;g.fill()}
+        if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+      }
+      function line(a,b,style,lw){
+        g.strokeStyle=style;g.lineWidth=lw;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()
+      }
+      g.lineCap='round';g.lineJoin='round'
+      const muted=mix(fg,bg,.28),color=mix(hue,fg,.22)
+      g.font='500 11px sans-serif';g.fillStyle=muted;g.textBaseline='middle'
+      let u=100*s
+      line([10,h-10],[10+u,h-10],muted,1.4)
+      for(const x of [10,10+u])line([x,h-13],[x,h-7],muted,1)
+      g.textAlign='left';g.fillText('100 mm',17+u,h-10)
+      const view=state.el===90&&state.az===0?'위에서 본 상판':(state.el===-90&&state.az===0?'아래에서 본 상판':'상판의 사선 투영')
+      g.textAlign='right';g.fillText(view,w-9,h-10)
+      g.setLineDash([4,4])
+      groups.forEach((q,j)=>{const source=hh[q[5]];line(pp[j],source,color,1.4)})
+      g.setLineDash([])
+      for(const [x,y] of hh)circle(x,y,5,base,rgb(hand),2.1)
+      const obstacles=hh.concat(pp),labels=[]
+      for(let j=0;j<pp.length;j++){
+        const [x,y]=pp[j]
+        let best=1e9,target=null
+        const preferred=Math.atan2(y-h/2,x-w/2)
+        for(let l of [25,32,42,55,70,88]){
+          for(let k=0;k<32;k++){
+            const a=preferred+k*Math.PI/16
+            const q=x+l*Math.cos(a),r=y+l*Math.sin(a)
+            if(q<size+2||r<size+2||q>w-size-2||r>h-size-21)continue
+            let cost=l+6*(1-Math.cos(a-preferred))+2*Math.abs(Math.sin(2*a))
+            for(const [u,v] of obstacles){
+              const rr=Math.hypot(u-q,v-r)
+              cost+=Math.max(0,21-rr)*30
+              const t=((u-x)*(q-x)+(v-y)*(r-y))/(l*l)
+              if(t>.16&&t<.89)cost+=Math.max(0,7-Math.hypot(u-x-t*(q-x),v-y-t*(r-y)))*12
+            }
+            for(const [u,v] of labels)cost+=Math.max(0,2*size+6-Math.hypot(u-q,v-r))*200
+            if(cost<best){best=cost;target=[q,r]}
+          }
+        }
+        labels.push(target||[x,y])
+      }
+      g.font='600 '+(w<360?12:13)+'px sans-serif';g.textAlign='center'
+      for(let j=0;j<pp.length;j++)line(pp[j],labels[j],color,1.1)
+      for(let j=0;j<pp.length;j++){
+        let [x,y]=pp[j], [u,v]=labels[j]
+        const close=hh.some(([a,b])=>Math.hypot(a-x,b-y)<6)
+        circle(x,y,close?3.65:5.2,paint,base,close?1:1.8)
+        if(close)circle(x,y,2.8,color)
+        circle(u,v,size,base,color,1.6)
+        g.fillStyle=color;g.fillText(String(j+1),u,v+.4)
+      }
+      g.canvas.dataset.valid=String(labels.every(([x,y],j)=>labels.every(([u,v],i)=>i===j||Math.hypot(x-u,y-v)>=2*size)))
+      g.canvas.dataset.frame=String(state.k)
+      g.canvas.dataset.count=String(pp.length)
+    }
+    for(const p of panels){
+      const c=p.querySelector('canvas');let a=null
+      c.onpointerdown=e=>{if(e.button===0){a=[e.clientX,e.clientY,state.az,state.el];c.setPointerCapture(e.pointerId)}}
+      c.onpointermove=e=>{if(!a)return;state.az=a[2]+(e.clientX-a[0])*.48;state.el=Math.min(90,Math.max(-90,a[3]+(e.clientY-a[1])*.65));schedule()}
+      c.onpointerup=c.onpointercancel=()=>{if(a){a=null}}
+    }
+    new ResizeObserver(schedule).observe(panels[0].querySelector('.canvasbox'))
+    new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']})
+    window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',schedule)
+    refresh()
+  })()
+  </script>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MuJoCo • 접촉점 유지 시험</title>
+<style>
+:root{color-scheme:light;--bg:#f1f5f6;--paper:#fff;--ink:#132f43;--muted:#456176;--line:#d5e2e8;--teal:#006957;--ok:#ddf4ec;--amber:#a43d0b;--bad:#fff0e3;--pad:#ab4600;--pt:#1455ae;--force:#a41e5c;--scene:#e8eff3;--shine:#f6f9fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1530px;margin:auto;padding:19px 2.4%}
+header,.row,.actions,.play,.legend,.read,.forces,.heading,.scale{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,.heading,.read,.scale{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,2.2vw,29px);letter-spacing:-.8px;font-weight:680}h2{font-size:19px;font-weight:640;letter-spacing:-.35px}
+.tick{font-size:12px;letter-spacing:1.8px;font-weight:670;color:var(--teal)}
+label,button,select,summary{font:inherit}button,select{max-width:100%;height:38px;border:1px solid #beced7;border-radius:8px;padding:0 12px;background:var(--paper);color:var(--ink);font-weight:540;cursor:pointer}
+select{padding-right:4px}button:hover,select:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #547caf;outline-offset:3px}
+#preset{font-size:15px;min-width:255px}#play{background:var(--teal);border-color:var(--teal);color:white;min-width:93px}
+.note{margin:12px 0;color:#eafdff;background:#18364b;padding:11px 16px;border-radius:10px}
+.play{gap:12px;margin:14px 0 10px}.timeline{min-width:160px;flex:1;display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;min-width:80px;accent-color:var(--teal);margin:0;height:29px}
+#time{font-size:15px;white-space:nowrap;min-width:108px;font-weight:570;text-align:center}
+.row{color:var(--muted);font-size:13px;margin:9px 1px 12px}.legend{gap:16px}
+i{display:inline-block;width:10px;height:10px;vertical-align:0;margin-right:6px;background:var(--pt);border-radius:50%}
+i.g{background:var(--pad);border-radius:1px;transform:rotate(45deg)}i.c{background:var(--ink)}
+i.off{background:none;border:2px solid var(--pt)}
+.action{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{overflow:hidden;min-width:0;border-radius:13px;border:1px solid var(--line);background:var(--paper)}
+.heading{padding:10px 16px}.verdict{color:var(--teal);background:var(--ok);border-radius:20px;padding:4px 11px;font-size:13px;font-weight:620}
+.fail{color:var(--amber);background:var(--bad)}
+.render{position:relative;height:clamp(280px,26vw,420px);overflow:hidden;background:linear-gradient(transparent,var(--scene)),var(--shine);cursor:grab;touch-action:none}
+.render:active{cursor:grabbing}
+.render canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.marks{pointer-events:none}
+.load,.halt{position:absolute;font-size:13px;font-weight:570;padding:3px 9px;pointer-events:none;border-radius:6px;background:#ffffffd9;color:#28465a}
+.load{top:10px;left:12px}.halt{bottom:12px;right:13px}.halt:empty{display:none}
+.read{padding:10px 16px 8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.read span,.scale,.foot,details,footer{color:var(--muted);font-size:12px}
+.read strong{display:block;line-height:1.2;letter-spacing:-.4px;font-size:23px;font-weight:620}
+.read small{font-size:13px;color:var(--muted);font-weight:500}.over{color:var(--amber)}
+.forces{margin:0 16px 8px;gap:6px;min-height:27px;justify-content:flex-start;color:var(--muted);font-size:12px}
+.forces b{font-size:13px;background:var(--bg);color:var(--pt);font-weight:570;padding:3px 7px;border-radius:5px}
+.forces b.jaw{color:var(--pad)}.forces b.zero{color:var(--muted);font-weight:400}.forces b.excess{color:var(--amber);background:var(--bad)}
+.chart{width:100%;height:99px;display:block;cursor:crosshair;touch-action:pan-y}
+.scale{margin:0 16px;gap:6px}.scale strong{font-weight:600;color:var(--ink)}
+.foot{border-top:1px solid var(--line);padding:8px 16px 10px}.foot span{display:inline-block;margin-right:7px}
+footer{padding:11px 1px 6px;line-height:1.75}footer strong{font-weight:650;color:var(--ink)}
+details{margin:5px 1px;line-height:1.7}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#error{color:var(--amber);font-weight:600;overflow-wrap:anywhere}
+@media(max-width:1000px){h2{font-size:17px}.heading{padding:10px 12px}.read{padding:9px 12px}.read strong{font-size:20px}.grid{gap:10px}.forces{margin:0 12px 8px}}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.render{height:clamp(248px,55vw,410px)}.actions{width:100%}.timeline{flex-basis:100%;order:3}.legend{gap:8px 12px}.row,.note{font-size:12px}.note{padding:10px 12px;margin:10px 0}.play{margin:10px 0;gap:8px}.timeline{gap:5px}main{padding:13px 3%}#preset{min-width:0;flex:1;width:100%}.read strong{font-size:19px}.forces b{font-size:12px}#time{min-width:96px;font-size:13px}}
+@media(pointer:coarse){select,button{min-height:44px;font-size:16px}input[type=range]{height:44px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11232f;--paper:#1c3140;--ink:#e7f0f4;--muted:#bedaeb;--line:#345063;--teal:#83dec4;--ok:#143f3d;--amber:#ffb285;--bad:#522f23;--pad:#ffac6a;--pt:#90befb;--force:#fb9ed5;--scene:#9bafbf;--shine:#c2d3df}#play{color:#0d3930}.note{background:#214254}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="tick">외력 시험　 /　 MUJOCO　 •　 1∶1</div><h1>예측한 접촉점으로 버티는지 보기</h1></div>
+<div class="actions"><select aria-label="비교 장면" id="preset"></select><button id="home" type="button">기본 시점</button></div>
+</header>
+<p id="error" role="alert"></p>
+<p class="note" id="desc" aria-live="polite">시뮬레이션 기록을 여는 중입니다.</p>
+<div class="play">
+<button id="play" type="button">▶ 재생</button><button id="reset" type="button">처음</button>
+<div class="timeline"><span id="time">0.000 / 2 s</span><input id="timebar" type="range" value="0" min="0" max="2000" step="5" aria-label="시뮬레이션 시간"></div>
+<select id="speed" aria-label="재생 속도"><option value=".05">0.05배속</option><option value=".1">0.1배속</option><option value=".25" selected>0.25배속</option><option value=".5">0.5배속</option><option value="1">1배속</option></select>
+</div>
+<div class="row">
+<div class="legend"><span><i class="g"></i>그리퍼 패드</span><span><i></i>라운드팁</span><span><i class="off"></i>접촉력 0.1 N 이하</span><span><i class="c"></i>질량중심</span></div>
+<span><label><input type="checkbox" id="human"> 시연점 표시</label>　·　드래그로 회전　·　휠로 확대　·　그래프를 눌러 이동</span>
+</div>
+<div class="grid"><article id="left"></article><article id="right"></article></div>
+<footer><strong>자세 기준</strong> 2초 동안 최대 이동 10 mm, 최대 회전 10° 이내입니다. <strong>접촉 기준</strong> 0.3초 이후와 마지막 0.2초에서 각각 전체 접촉점이 동시에 0.1 N을 넘는 시간 비율이 80% 이상이고, 의도하지 않은 충돌이 없어야 합니다.<br>
+<strong>하중</strong> 분홍색 구간은 +X 방향 횡력입니다. 0.75초부터 1.35초까지 최대 5 N으로 질량중심을 밉니다. 이동 450 mm를 초과하면 계산을 멈춥니다. 각 그래프의 세로축 범위는 다릅니다.</footer>
+<details><summary>힘과 판정 기준 자세히 보기</summary>
+<p>팔의 역기구학이나 조립 동작을 포함하지 않은 고정 베이스 유지 시험입니다. 같은 부품끼리 비교할 때는 카메라 회전과 확대가 연결됩니다. 도구의 표시점은 패드 안쪽의 기준점과 구형 팁 중심을 나타냅니다. 자세는 원본 궤적에서 5 ms마다 골라 표시하고, 판정은 모든 적분 시점의 기록에서 계산했습니다.</p>
+<p>그리퍼는 2F-85의 구동기와 링크로 닫히고, 반경 3 mm 팁은 세 축을 따라 힘을 가합니다. 화면에는 물체와 도구 사이에서 측정한 수직 접촉력의 합을 표시합니다. 충격과 경사면에서는 팁의 축방향 명령 상한 10 N을 넘을 수 있습니다. 패드별 최대 60 N, 양쪽 최대치의 합 80 N, 팁별 최대 10 N을 별도로 확인합니다. 표시는 시뮬레이션용 점검 결과이며 실제 장비의 안전 판정은 포함하지 않습니다.</p></details>
+<details><summary>모델 및 장면 출처</summary><pre id="provenance"></pre></details>
+<details><summary>라이선스</summary><pre>@@CREDITS@@</pre></details>
+</main>
+<script id="data" type="application/octet-stream">@@DATA@@</script>
+<script>@@CODE@@</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "pilot_object_fixed_1N_not_measured",
+  "profiles": ["PPP", "PPPP"],
+  "mu": 0.6,
+  "normal_cap_n": 10.0,
+  "w_ext": [0, 0, 0, 0, 0, -1],
+  "ED": [[0,0,0],[0,0,0],[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+  "sites": {}
+}

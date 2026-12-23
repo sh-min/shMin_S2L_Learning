@@ -1,0 +1,14 @@
+{
+  "name": "arctic_passive_hinge_equal_surface_center_pilot",
+  "profiles": ["PPP", "PPPP"],
+  "mu": 0.6,
+  "normal_cap_n": 10.0,
+  "w_ext": [0,0,0,0,0,-1],
+  "ED": [[0,0,0],[0,0,0],[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+  "joint": {
+    "type": "passive_revolute",
+    "load": "equal_at_surface_centers",
+    "friction_nm": 0.0
+  },
+  "sites": {}
+}

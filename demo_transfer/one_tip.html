@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>한 점의 차이 | 개선 파이프라인</title>
+<style>
+:root{color-scheme:light;--ink:#162e42;--muted:#4b6377;--paper:#eef3f6;--mint:#007863;--accent:#a85410;--bad:#ae3229;--force:#992654;--bg:#fff;--line:#d5e0e7;--soft:#e6eef4;--active:#d9f0eb}
+*{box-sizing:border-box}body{max-width:1360px;padding:24px 3.4% 36px;margin:auto;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,36px);letter-spacing:-.05em}h2{font-size:18px;letter-spacing:-.03em}small,.muted{color:var(--muted);font-size:14px}
+header,.row,.line{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.line{justify-content:flex-start}.meta{font-size:13px;letter-spacing:.07em;color:var(--mint);font-weight:700}
+button,input{font:inherit;accent-color:var(--mint);cursor:pointer}button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 13px;min-height:44px;font-weight:600;color:var(--ink)}
+button[aria-pressed=true],#play{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:hover{border-color:var(--mint)}
+input{margin:0;min-height:36px;min-width:0;width:100%}
+#story{margin:12px 0;color:var(--muted)}
+.plate,article{border-radius:12px;background:var(--bg);margin-top:12px;padding:16px 18px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:7%}
+label{font-size:15px;font-weight:600}output{font-weight:700}
+#posInfo,.circle{color:var(--accent)}#ampInfo,.arrow{color:var(--force)}
+#panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{min-width:0;padding:0;overflow:hidden}article>.row,article>.status{padding:10px 14px}
+article>.row{min-height:52px}.stage{position:relative;height:clamp(230px,34vh,370px);background:var(--soft)}
+canvas{width:100%;height:100%;position:absolute;left:0;top:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.freeze{position:absolute;left:10px;top:10px;background:var(--ink);color:var(--bg);padding:3px 7px;font-size:13px;border-radius:6px;pointer-events:none}
+.status{font-size:14px}.verdict{font-weight:700;font-size:16px;color:var(--mint)}.fail{color:var(--bad)}
+#legend{margin:9px 0;font-size:14px;color:var(--muted);column-gap:22px}
+#timeline{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:9px 14px}
+#play{min-width:104px}#returnView{font-size:14px;min-height:40px}
+#clock{font-size:15px;font-weight:600;min-width:156px;text-align:right}
+#matrix{display:grid;grid-template-columns:102px repeat(21,minmax(0,1fr));align-items:center;gap:3px;font-size:13px;margin:13px 0}
+.cell{height:16px;background:repeating-linear-gradient(135deg,#f7d6d2,#f7d6d2 4px,#edbcb6 4px,#edbcb6 6px);border-radius:3px;position:relative}.kept{background:var(--mint)}
+.cell.sel{outline:2px solid var(--ink);outline-offset:1px}
+.cell.sel:after{content:"";position:absolute;width:4px;height:4px;top:50%;left:50%;background:var(--ink);outline:1px solid var(--bg);border-radius:50%;transform:translate(-50%,-50%)}
+.cname{color:var(--muted);font-weight:550}.cname.selected{color:var(--ink);font-weight:800}
+.axis{text-align:center;font-size:12px}
+#comparison{font-size:15px;color:var(--muted);margin:9px 0 5px}
+details{padding:12px 4px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}
+details p{margin:9px 0}summary{font-weight:650;color:var(--ink);cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#wait{margin-top:20px}#result{font-weight:650}
+@media(max-width:860px){body{padding:15px 14px}#panels{gap:7px}article>.row,article>.status{padding:9px}h2{font-size:16px}.status{font-size:13px}#legend{font-size:13px;column-gap:14px}.verdict{font-size:14px}.stage{height:238px}article>.row{display:block;min-height:66px}#panels small{font-size:12px}article .row{gap:1px}}
+@media(max-width:650px){#panels{grid-template-columns:1fr;gap:0}.inputs{grid-template-columns:1fr;gap:10px}.plate{padding:12px}article>.row{display:flex;min-height:0}.stage{height:227px}#matrix{grid-template-columns:73px repeat(21,minmax(0,1fr));font-size:11px;gap:2px}.axis{font-size:11px}.axis:nth-child(22){transform:translateX(-6px)}.cell{height:16px}.cell.sel{outline-width:1px;outline-offset:0}#timeline{grid-template-columns:auto 1fr;gap:4px 9px}#time{grid-row:2;grid-column:1/-1}#clock{font-size:13px;min-width:0}button{padding:7px 10px;font-size:15px}h1{font-size:25px}#story,#comparison{font-size:14px}body{padding:16px 10px}#play{min-width:92px}#legend{gap:6px 12px}.meta{font-size:12px}.row{gap:3px}}
+</style></head><body>
+<header><div><div class="meta">MUJOCO　/　261209 S1A2　·　4점 파지</div><h1>접촉점 하나가 바꾼 결과</h1></div>
+<div class="line" aria-label="시연 선택"><button id="a" aria-pressed="true">K06 · 다리 4</button><button id="b" aria-pressed="false">K31 · 다리 2</button></div></header>
+<p id="wait" role="status">시뮬레이션 기록 불러오는 중…</p>
+<main id="app" hidden>
+<p id="story"></p>
+<div class="plate inputs">
+<div><label for="pos" class="row"><span id="posLabel">팁 위치</span><output id="posInfo" for="pos"></output></label><input type="range" id="pos" min="0" max="10" value="10" step="1"><div class="row muted"><span>초기 구조</span><span>중간 9개 실험 위치</span><span>현재 구조</span></div></div>
+<div><label for="amp" class="row">수평 외력의 최댓값<output id="ampInfo" for="amp"></output></label><input type="range" id="amp" min="0" max="20" value="10" step="1"><div class="row muted"><span>0 N</span><span>5 N</span><span>10 N</span></div></div>
+</div>
+<div class="plate" id="timeline"><button id="play">재생 0.25×</button><input aria-label="재생 시각" type="range" min="0" max="200" step="1" value="92" id="time"><span id="clock"></span></div>
+<div id="panels"></div>
+<div class="row" id="legend"><div class="line"><span>● 접촉 중　○ 비접촉</span><span class="circle">◎ 바꾼 팁</span><span class="arrow">→ 외력</span><span>드래그로 세 화면 함께 회전</span></div><button id="returnView">기본 시점</button></div>
+<div class="plate">
+<div class="row"><h2>외력과 팁 위치에 따른 통과 여부</h2><small>각 칸은 독립 시험　<span style="color:var(--mint)">■ 통과</span>　<span style="color:var(--bad)">▧ 실패</span>　◉ 선택</small></div>
+<p id="result" aria-live="polite"></p>
+<div id="matrix" role="img" aria-label="외력별 통과 표"></div>
+<p id="comparison"></p><small>두 장면은 서로 반대의 결과가 나온 사례입니다. 전체 108조건에는 다리 42건, 상판 66건이 포함됩니다.</small>
+</div>
+<details><summary>실험 조건과 판정 기준</summary>
+<p>실물 크기 다리의 질량은 83.35 g이며, 무게는 약 0.82 N입니다. 중력 아래에서 물체를 자유롭게 놓고 4개의 가상 라운드팁만 구동했습니다. 팔과 주변 부품의 지지는 없습니다. 0.75~1.35초 동안 물체의 질량중심을 월드 +X로 밀었습니다. 처음과 마지막 0.1초에 힘의 크기를 부드럽게 바꿨습니다.</p>
+<p>두 시연에서 각각 원본의 예측 한 세트, 기존·개선 파이프라인의 예측 두 세트, 그 사이를 같은 면 위에서 나눈 9개 위치에 대해 0~10 N을 0.5 N 간격으로 적용했습니다. 모두 504회입니다. 중간 위치는 원인을 알아보기 위해 만든 실험 조건입니다. 원본은 독자적으로 네 점을 고릅니다.</p>
+<p>2초 내내 이동 10 mm, 회전 10° 이내이고 팁별 수직력은 10 N 이하여야 합니다. 모든 접촉이 0.1 N을 넘은 비율은 0.3초 이후와 마지막 0.2초에 각각 80% 이상이어야 합니다. 예기치 않은 충돌과 초기 겹침도 확인했습니다. 판정은 0.5 ms 단위의 시뮬레이션 전체를 사용했고, 아래 결과는 재생 시각과 무관합니다. 약한 힘에서 실패하고 강한 힘에서 통과하는 경우도 있습니다.</p>
+<p>재생용 위치는 10 ms 간격으로 기록했습니다. 이동이 처음 90 mm 이상인 기록에서 해당 화면과 순간값만 정지합니다. 가려진 접촉점도 표시합니다. 450 mm를 넘으면 해당 시험의 적분을 종료했습니다. 5 N의 여섯 예측은 0.25 ms로 다시 계산해도 판정이 같았습니다.</p>
+<p>전체 집계는 같은 접근 가능 표면에서 첫 예측을 뽑은 3점 55조건, 4점 53조건입니다. 같은 키프레임을 반복 사용했습니다. 관측 거리 10 mm는 각 팁에서 담당 손 부위의 가장 가까운 접촉까지 잰 거리의 최댓값에 적용합니다.</p></details>
+<details><summary>제작 정보와 사용 허가</summary><p>MuJoCo 4.0.0 · 개선 파이프라인 · demo_share_261209 · Three.js</p><pre>@@CREDITS@@</pre></details></main>
+<script id="data" type="application/octet-stream">@@DATA@@</script><script>@@CODE@@</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>접촉점과 여섯 방향 외력 · 개선 파이프라인</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f6;color:#142e43;font:15px/1.48 "Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}main{margin:0 auto;max-width:1500px;padding:24px 3.3vw 35px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.5vw,36px);letter-spacing:-.04em}h2{font-size:20px;letter-spacing:-.03em}h3{font-size:16px}p{color:#4c667c}label{font-weight:600;font-size:14px}.top,.bar,.controls,.play,.frame,.result{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top,.bar,.result{justify-content:space-between}.cap{font-size:13px;letter-spacing:.07em;color:#016b61;font-weight:bold;margin-bottom:4px}.line{margin:13px 0 12px;border-top:2px solid #1d485f;padding-top:12px}.note{font-size:13px;color:#506679}.note strong{color:#254964}.warn{color:#9a3930}button,select,input{font:inherit;accent-color:#046b63;min-width:0}button,select{border:1px solid #c7d4df;border-radius:6px;color:#1e415a;background:white;padding:7px 13px;cursor:pointer;font-weight:bold}button:hover,select:hover{border-color:#006e68}button[aria-pressed=true],button.primary{color:white;background:#11675e;border-color:#11675e}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d87b10;outline-offset:2px}.controls,.frame{gap:6px}.controls label{margin-left:9px}.controls label:first-child{margin-left:0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}article{min-width:0;background:white;border:1px solid #d4dfe6;border-radius:11px;overflow:hidden}.paneltitle,.panelinfo{padding:11px 15px}.paneltitle{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.paneltitle span{font-weight:700;font-size:13px;color:#516578}.stage{height:clamp(236px,20vw,322px);position:relative;background:#e7eef4;overflow:hidden}.stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}.stage canvas:last-of-type{cursor:grab}.stage canvas:last-of-type:active{cursor:grabbing}.halt{position:absolute;pointer-events:none;top:8px;right:8px;background:#18354a;color:white;font-size:12px;padding:4px 7px;border-radius:4px}.metric{font-size:14px;font-weight:600}.result{font-size:16px;font-weight:bold;gap:3px;color:#006b56;margin:3px 0}.result small{font-size:13px}article[data-pass=false] .result{color:#a03c26}.now{font-size:14px}.play{margin:14px 0 10px;gap:10px}.play input{flex:auto;min-width:100px}.play button{min-width:76px}.time{font-weight:bold;min-width:105px;text-align:center}.bar small{font-size:13px;color:#36526a}.hint{margin:4px 0 12px;font-size:14px}.selection{font-size:17px;margin:7px 0 12px;font-weight:bold}.selection strong{color:#9b2150}.study{background:#fff;border:1px solid #d4dfe6;border-radius:11px;padding:18px 17px;margin-top:18px}.matrix{display:grid;grid-template-columns:88px repeat(6,minmax(0,1fr));gap:4px;align-items:stretch;margin-top:12px}.matrix span{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;color:#35536b}.matrix button{padding:4px 1px;border-radius:4px;border-color:transparent;min-height:32px;font-size:13px;white-space:nowrap}.matrix .both{color:#224964;background:#dbe9f2}.matrix .base{color:#774412;background:#ffe4bf}.matrix .new{color:#005646;background:#b2e7db}.matrix .none{color:#5e6a76;background:#edf0f2}.matrix button[aria-current=true]{outline:3px solid #233d58;outline-offset:-2px}.matrix button:hover{border-color:#113d56}.matrix span.chosen{color:#006457;background:#e9f7f3}.count{font-size:14px;font-weight:bold;margin:10px 0}.count span{margin-right:13px;display:inline-block}.count .new{color:#006b59}.count .base{color:#87420b}.totals{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:12px;align-items:start}.audit{padding:12px 0 2px;font-size:13px;color:#4a6276}.audit p{margin-bottom:6px}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap}table{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px}td,th{padding:8px 2px;border-bottom:1px solid #e0e7eb;text-align:right}th{font-size:12px;color:#496477}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}.dynamic{min-height:20px;color:#8e2352;font-weight:600}#error{padding:20px 0}#angles button{min-width:50px}#state{font-size:14px;font-weight:600}
+@media(max-width:1050px){.grid{gap:7px}.paneltitle,.panelinfo{padding:8px}.stage{height:240px}.paneltitle{gap:2px}.paneltitle h2{font-size:17px}.now,.metric,.note{font-size:12px}.controls label{margin-left:2px}.controls{gap:5px}.totals{grid-template-columns:1fr}main{padding:18px 2.2vw}}
+@media(max-width:735px){.grid{grid-template-columns:1fr}.stage{height:255px}.paneltitle,.panelinfo{padding:8px 12px}.bar{gap:9px}.controls label{font-size:13px}.controls select{font-size:13px}.primary,select,button{padding:7px 9px}#angles{width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#angles button{min-width:0}.matrix{grid-template-columns:48px repeat(6,minmax(0,1fr));gap:3px}.matrix button,.matrix span{font-size:12px}.matrix button{min-height:44px;white-space:normal;padding:2px 0;line-height:1.2}.play input{order:5;flex-basis:100%;height:30px}.study{padding:12px 8px}.play{gap:6px}.play button{min-width:60px}.time{min-width:80px}.controls{row-gap:8px}.hint,.note{font-size:13px}.top p{font-size:14px}td,th{font-size:12px}.count{line-height:1.9}}
+@media(max-width:420px){.matrix{grid-template-columns:38px repeat(6,minmax(0,1fr));gap:2px}.matrix span,.matrix button{font-size:11px}.selection{font-size:15px}main{padding:14px 9px}h2{font-size:17px}td,th{padding:6px 2px}.play{font-size:14px}}
+</style>
+<main>
+<header class="top"><div><div class="cap">외력 시험　 /　 MUJOCO　 /　 261209 S1A2</div><h1>같은 다리를 여섯 방향으로 밀면</h1>
+<p>팁마다 5 N으로 누른 뒤 물체 중심에 외력 5 N을 가했습니다. 방향을 바꿀 때마다 같은 자세에서 다시 시작합니다.</p></div></header>
+<p id="error" role="status">재생 자료를 읽고 있습니다.</p>
+<section id="workspace" hidden>
+<div class="bar line">
+<div class="controls"><label for="scene">시연</label><select id="scene"></select><label for="tips">팁</label><select id="tips"><option value="4">4개</option><option value="3">3개</option></select><label for="seed">시드</label><select id="seed"><option>3</option><option>17</option><option>37</option></select><label for="variant">개선 방식</label><select id="variant"><option value="axis">힘 분배 + 회전축</option><option value="ahead">힘 분배</option></select></div>
+<div id="angles" class="frame" role="group" aria-label="세계 좌표 외력 방향"></div>
+</div>
+<div class="bar"><div class="selection" id="case"></div><button id="reset">시점 초기화</button></div>
+<div class="grid" id="cards"></div>
+<div class="play"><button id="play" class="primary">재생</button><button id="begin">처음</button><input type="range" id="time" min="0" max="200" step="1" value="104" aria-label="0초부터 2초까지 재생 시각"><span class="time" id="clock"></span><select aria-label="재생 속도" id="speed"><option value=".25">0.25배</option><option value=".5">0.5배</option><option value="1">1배</option></select></div>
+<div class="bar"><p class="note" id="state">마우스로 돌리면 세 화면이 함께 회전합니다.</p><div id="force" class="dynamic"></div></div>
+<div class="study" id="sheet">
+<div class="bar"><h2 id="overview">키프레임별 통과 결과</h2><div class="controls"><label for="reference">비교 기준</label><select id="reference"><option value="deployed">배포 원본</option><option value="original">재학습 원본</option></select></div></div>
+<p class="note" style="margin-top:7px">셀을 누르면 위에서 그 순간의 접촉점과 움직임을 볼 수 있습니다. 같은 키프레임의 3점과 4점은 별도 조건입니다.</p>
+<div id="count" class="count"></div>
+<div id="matrix" class="matrix"></div></div>
+<div class="totals">
+<div class="study"><h2>다리 전체 42조건 × 6방향</h2><p class="note">훈련 모델은 세 시드의 평균입니다. 배포 원본은 가중치 하나를 사용합니다.</p><table><thead><tr><th>대표점 선택</th><th>통과<br>/ 252회</th><th>통과 및 시연<br>10 mm 이내</th><th>6방향 모두<br>/ 42조건</th></tr></thead><tbody id="stats"></tbody></table></div>
+<div class="study"><h2>판정과 해석</h2><div class="audit">
+<p>같은 Net1의 그룹 한 배정과 표면 마스크에서 모델별 빔 4개 중 정적 ρ가 가장 높은 점을 사용했습니다. ρ는 물체 좌표 −z 방향 1 N과 3축 교란을 가정합니다.</p>
+<p>세계 좌표의 중력과 0.75~1.35초 외력을 적용한 2초 동안 이동 10 mm, 회전 10°, 수직력 10 N 제한을 지키고 예상 밖 충돌이 없어야 통과합니다. 0.3초 이후와 마지막 0.2초의 동시 접촉률이 각각 80% 이상이어야 합니다.</p>
+<p>팁과 다리의 자유 강체 시뮬레이션입니다. 상판 66조건은 세 모델 모두 통과하지 못해 여기에는 다리만 표시했습니다. 키프레임과 방향은 반복 측정입니다.</p>
+<p>판정 간격 0.5 ms, 재생 표본 간격 10 ms입니다. 90 mm 이상 이동한 첫 재생 표본에서 해당 화면을 멈춥니다. 가느다란 막대는 팁 방향을 보여 줍니다.</p></div></div>
+</div>
+</section>
+<details class="audit"><summary>3차원 렌더링 라이선스</summary><pre>@@CREDITS@@</pre></details>
+</main>
+<script id="info" type="application/octet-stream">@@HEAD@@</script>
+<script id="traces" type="application/octet-stream">@@DATA@@</script>
+<script>@@CODE@@</script>
+</html>

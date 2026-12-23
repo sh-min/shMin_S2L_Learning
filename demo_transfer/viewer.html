@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>접촉점 예측 비교 · 개선 파이프라인</title>
+<style>
+:root{--ink:#132638;--muted:#506677;--line:#d6e0e5;--back:#f1f5f7;--paper:#fff;--pad:#d35208;--tip:#145ccc;--hand:#a21a72;--teal:#006d5d;--teals:#e2f3ec;--ochre:#934300;--ochres:#fff0d7;--surface:#e9f0f4;--heavy:#243d55}
+*{box-sizing:border-box}body{margin:0;background:var(--back);color:var(--ink);font:14px/1.5 "Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{width:min(1510px,100%);padding:22px 3.3% 26px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,2vw,31px);letter-spacing:-.9px;line-height:1.35}h2{font-size:21px;letter-spacing:-.6px}
+.heading,.legend,.tools,.actions,.filters,.topline,.head,.bar,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.heading,.topline,.head,.bar,footer{justify-content:space-between}.heading{margin:0 0 18px;align-items:end}
+.brand{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.13em;margin:0 0 5px}
+.filters{gap:8px}.filters label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;font-weight:500}
+select,button{font:inherit;color:var(--ink);border:1px solid #bacbd4;background:var(--paper);padding:6px 10px;border-radius:7px;min-height:35px;font-size:14px;max-width:100%}button{cursor:pointer;font-size:13px}button:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+button:disabled{opacity:.45;cursor:auto}.step{display:flex}#kf{border-radius:0}#prev{border-radius:7px 0 0 7px;border-right:none}#next{border-radius:0 7px 7px 0;border-left:none}
+.topline{padding:12px 16px;border-radius:10px;background:var(--heavy);color:white;margin-bottom:13px}
+#title{font-size:16px;font-weight:600}.sub{font-size:13px;color:#e0ecf3}.bar{margin:12px 0;gap:10px}.legend,.tools{gap:13px;font-size:13px}label{display:inline-flex;align-items:center;gap:5px}input{margin:0;accent-color:var(--teal);height:15px;width:15px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--tip);box-shadow:0 0 0 2px white}.dot.h{background:none;border:2px solid var(--hand)}.dot.g{background:var(--pad);border-radius:1px;transform:rotate(45deg);margin-inline:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+article{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}
+.head{gap:6px;padding:11px 17px}.code{font-size:14px;font-weight:500;margin-left:9px;color:var(--muted);letter-spacing:0}.code b{font-weight:600}
+.pill{padding:4px 11px;color:var(--teal);border-radius:30px;background:var(--teals);font-size:13px;font-weight:600}
+.warn{color:var(--ochre);background:var(--ochres)}.neutral{color:var(--muted);background:var(--back)}
+.scene{position:relative;height:clamp(315px,28vw,457px);overflow:hidden;background:linear-gradient(#f1f6f8,#e3ebf0);touch-action:none;cursor:grab}
+.scene:active{cursor:grabbing}.scene canvas{display:block;position:absolute;inset:0;width:100%;height:100%}.marks{pointer-events:none}
+.overlay{position:absolute;bottom:11px;right:14px;color:var(--muted);font-size:12px;pointer-events:none;background:#f9fbfcdd;padding:2px 7px;border-radius:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:11px 18px 10px;gap:12px}
+.stats span{font-size:12px;color:var(--muted);display:block}.stats strong{font-size:23px;font-weight:600;line-height:1.3;letter-spacing:-.5px}.stats small{font-size:13px;color:var(--muted);font-weight:400}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;table-layout:auto}
+td,th{padding:6px 5px;border-top:1px solid var(--line);vertical-align:top}th{font-size:12px;font-weight:500;color:var(--muted);background:#f7f9fa}th:first-child,td:first-child{padding-left:18px;width:19%;white-space:nowrap}td:last-child,th:last-child{text-align:right;padding-right:18px;white-space:nowrap}tr[data-i]{cursor:pointer}tr[data-i]:hover,tr.focus{background:#ecf4fd}
+td:first-child{font-weight:600}.gt{color:#ae4507}.pt{color:var(--tip)}.ex{color:var(--ochre);font-weight:500}.side{color:var(--muted)}
+footer{margin:14px 1px 0;align-items:flex-start;gap:6px;color:var(--muted);font-size:12px;line-height:1.75}footer b{font-weight:600;color:var(--ink)}
+details{margin:12px 1px 0;color:var(--muted);font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere}.empty{padding:18px}#issue{padding:12px;color:#943003}#issue:empty{display:none}
+@media(max-width:1050px){main{padding:16px 2.3%}.heading{gap:10px}.head h2{font-size:18px}.head{padding:10px 13px}.code{font-size:13px}.stats{padding:11px 13px}.stats strong{font-size:20px}.grid{gap:10px}}
+@media(max-width:790px){.grid{grid-template-columns:1fr}.scene{height:clamp(260px,63vw,460px)}.legend,.tools{gap:9px;flex-wrap:wrap}main{padding:15px 3%}.filters label{min-width:0}.bar{margin:10px 0}.topline{gap:6px}.stats strong{font-size:19px}.code{margin-left:6px}.heading{margin-bottom:12px}.sub{font-size:12px}td:first-child,th:first-child{padding-left:11px}td:last-child,th:last-child{padding-right:11px}.stats{gap:6px}td{font-size:12px}}
+@media(pointer:coarse){select,button{min-height:44px;font-size:16px}.tools label{min-height:44px}}
+</style>
+</head>
+<body>
+<main>
+<div class="heading">
+<div><div class="brand">접촉점 예측　 /　 CONTACT TRANSFER　 •　 MIDDLE</div><h1>시연과 예측 접촉점 비교</h1></div>
+<div class="filters">
+<label>시연<select id="seq"></select></label>
+<div><label for="kf" style="font-size:12px;color:var(--muted);margin-bottom:4px">키프레임</label><div class="step"><button id="prev" aria-label="이전 키프레임">‹</button><select id="kf"></select><button id="next" aria-label="다음 키프레임">›</button></div></div>
+<label>대상<select id="part"></select></label>
+<label>비교<select id="mode"></select></label>
+<label>출력<select id="stage"><option value="sel">물리 검증 후</option><option value="raw">네트워크 첫 후보</option></select></label>
+</div></div>
+<div class="topline" aria-live="polite"><div id="title">시연을 불러오는 중…</div><div class="sub" id="subtitle"></div></div>
+<div class="bar">
+<div class="legend"><span><i class="dot h"></i>사람 접촉</span><span><i class="dot g"></i>G 그리퍼 양쪽 패드</span><span><i class="dot"></i>P 라운드팁</span></div>
+<div class="tools"><label><input type="checkbox" id="human" checked>시연점</label><label><input type="checkbox" id="robot" checked>그리퍼</label><label><input type="checkbox" id="nearby">주변 부품</label><button id="focus">접촉부 확대</button><button id="reset">기본 시점</button></div>
+</div>
+<div role="alert" id="issue"></div>
+<div class="grid">
+<article id="a"></article>
+<article id="b"></article>
+</div>
+<footer><div><b>거리</b>　대표점에서 배정된 시연 영역 내 가장 가까운 점까지 측정합니다. G는 첫 패드만 측정합니다.<br>
+<b>ρ</b>　축별 1 N을 기준으로 계산한 무차원 외력 여유입니다. 실측값은 없습니다.</div>
+<div><b>조작</b>　드래그 회전 · 휠 확대 · 우클릭 이동 · 표에서 점 선택<br>두 시점이 함께 움직입니다. 물체 뒤에 가려진 점도 표시했습니다.</div></footer>
+<details><summary>해석 범위 및 모델 출처</summary>
+<p>우리 시연으로 추가 학습하기 전의 예측입니다. 손의 접촉을 알고 있을 때 로봇의 접촉 위치를 제안합니다. 다리와 상판은 각각 독립된 물체로 평가하고 상자는 바닥과 뚜껑을 경첩으로 연결합니다. 표에는 각 그룹에 배정한 손 접촉 영역을 표시합니다. 10 mm는 비교용 거리 기준입니다. 네트워크 첫 후보의 ρ는 최종 후보 선택을 끝낸 후 별도로 계산했습니다. 하중을 지지하지 못한 경우에는 검증에 실패한 위치를 참고용으로 표시합니다.</p>
+<p>국소 표본을 선택하면 상판 표면점 2,048개 중 512개를 현재 손의 접촉부와 그리퍼 후보 주변에 배치합니다. 다른 부품에는 기존 표면을 그대로 씁니다. 거리 우선 설정은 라운드팁에 시연 근처 후보를 더하고, 모든 대표점이 10 mm 이내인 후보가 있으면 그 안에서 선택합니다. 회전축 대조는 학습 조건을 맞추고 회전축 특징만 바꾼 3번째 에포크의 두 모델을 비교합니다.</p>
+<p>준정적 마찰 모델에서 물체 좌표계의 −z 방향으로 1 N을 가하고 8개 외력 방향을 확인합니다. 최종 후보는 최대 8개까지 물리 검증합니다. 손목 경로, 라운드팁 충돌, 전체 조립체의 하중과 실제 구동은 검증하지 않았습니다. 화면의 그리퍼는 예측된 관절값을 적용한 Robotiq 2F-85입니다. 상판 표시용 메시만 단순화했습니다.</p>
+<p id="origin"></p><pre>@@CREDITS@@</pre></details>
+</main>
+<script type="application/octet-stream" id="payload">@@BLOB@@</script>
+<script>@@JS@@</script>
+</body></html>

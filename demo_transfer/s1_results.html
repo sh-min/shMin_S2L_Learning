@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자체 시연 S1 · 파인튜닝 전후 수치</title>
+<style>
+:root{--ink:#142f43;--label:#425e71;--before:#155681;--after:#006b60;--loss:#a43720;--line:#d5e1e6;--paper:#fff;--wash:#f1f5f7}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Noto Sans CJK KR","Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:0 auto;padding:30px 42px 48px}
+header,.row,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:clamp(24px,3vw,33px);line-height:1.3;margin-top:4px;letter-spacing:-1px}
+h2{font-size:21px;letter-spacing:-.5px}
+.brand{color:var(--after);font-size:13px;font-weight:650;letter-spacing:.8px}
+a{color:var(--before);font-weight:600;text-underline-offset:4px;text-decoration-thickness:1px}
+nav{gap:18px;font-size:14px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px}
+.note,small,.row span{color:var(--label);font-size:14px}
+.note{margin-top:9px}
+.controls{justify-content:flex-start;gap:14px 24px;margin-top:19px}
+label{font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select{font:inherit;background:var(--paper);color:var(--ink);border:1px solid #aec1cc;border-radius:6px;padding:6px 9px;max-width:100%;cursor:pointer}
+section{margin-top:26px}
+section .row{margin-bottom:10px}
+.before,.b{color:var(--before)}.after,.a,.up{color:var(--after)}.down{color:var(--loss)}
+.unit{font-size:12px;color:var(--label)}
+.sep{color:var(--label);margin:0 6px;font-weight:400}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:12px 13px;border-bottom:1px solid var(--line);font-weight:500}
+th{color:var(--label);font-size:13px;font-weight:600;background:var(--wash)}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+td:first-child{color:var(--ink)}
+td strong{font-size:16px;font-weight:600}
+.hi{font-size:17px;font-weight:650}
+.set td{border-top:2px solid #b1c5cc}
+.pair{display:inline-flex;align-items:baseline;gap:2px}
+.leftline{border-left:1px solid var(--line)}
+.lead{background:var(--wash);padding:13px 15px;margin-top:12px;font-size:15px}
+.foot{margin-top:26px;border-top:1px solid var(--line);padding-top:11px}
+.foot p{margin:6px 0}
+details{margin-top:18px}
+summary{color:var(--before);font-weight:600;cursor:pointer}
+details .controls{margin:12px 0}
+@media(max-width:1060px){main{padding:22px}th,td{padding:10px 6px;font-size:13px}td strong{font-size:14px}.hi{font-size:15px}.sep{margin:0 3px}}
+@media(max-width:880px){
+ main{padding:16px 4%}nav{gap:12px}.controls{gap:9px 15px}
+ table,tbody{display:block}thead{display:none}tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 0 12px;border-bottom:1px solid var(--line)}
+ td,.leftline,.set td{border:0;padding:4px 6px;font-size:15px;white-space:normal;text-align:left}
+ td:first-child{grid-column:1/-1;background:var(--wash);font-size:16px;padding:6px 9px;margin-bottom:4px}
+ td:not(:first-child)::before{display:block;content:attr(data-label);color:var(--label);font-size:12px;font-weight:450}
+ .sep{margin:0 2px}.note,small,.row span{font-size:13px}section .row{gap:5px}
+}
+@media(max-width:390px){tr{grid-template-columns:1fr}td:not(:first-child){display:flex;align-items:center;justify-content:space-between;gap:6px}td:not(:first-child)::before{font-size:12px}.hi,td{font-size:14px}}
+@media(pointer:coarse){select{min-height:44px;font-size:16px}nav a{padding:8px 0}}
+@media print{main{padding:0}nav,details{display:none}body{font-size:11px}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="brand">개선 파이프라인　/　자체 시연 S1</div><h1>파인튜닝 전후 수치</h1></div>
+<nav aria-label="관련 자료"><a href="s1-mujoco.mp4">1차 영상</a><a href="s1-viewer.html">3D 접촉점</a><a href="s1-comparison.pdf">1차 비교 PDF</a><a id="xlsx" href="s1-numbers.xlsx">엑셀</a></nav>
+</header>
+<p class="note">11월 27일 A·B 두 편으로 학습하고 C 한 편에서 에포크를 선택했습니다. 아래 수치는 12월 9일 A 한 편의 같은 조건을 짝지어 비교한 결과입니다. 각 행의 ‘전’은 해당 반경으로 HOT3D에서 학습한 모델입니다.</p>
+<div class="controls">
+<label>접촉점 수<select id="points"><option value="all">3점과 4점</option><option>3점</option><option>4점</option></select></label>
+<label>학습 시드<select id="seed"><option value="all">3개 평균</option><option>3</option><option>17</option><option>37</option></select></label>
+<label>부품<select id="part"><option value="all">전체</option><option>다리</option><option>상판</option></select></label>
+<span><b class="before">전 · HOT3D</b><span class="sep">→</span><b class="after">후 · 자체 시연 추가</b></span>
+</div>
+<section>
+<div class="row"><h2>외력 여유 ρ와 시연 접촉까지의 거리</h2>
+<label>정적 평가 표면<select id="surface"><option>기본</option><option>팁 접근 가능</option></select></label></div>
+<div id="static"></div>
+<p id="description" class="lead" aria-live="polite"></p>
+<p class="note">정적 ρ는 물체의 −Z 방향 1 N을 지지하면서 세 축에 동시에 추가로 견딜 수 있는 힘의 여유입니다. 지지 실패는 0입니다. 대표점마다 담당 손 부위의 가장 가까운 접점까지 거리를 구하고, 그중 가장 큰 값을 조건별로 평균했습니다.</p>
+</section>
+<section>
+<div class="row"><h2>MuJoCo 외력 5 N 통과율</h2>
+<label>외력 방향<select id="axisGroup">
+<option value="six">6방향 전체</option><option value="horizontal">수평 4방향 (±X, ±Y)</option><option value="vertical">수직 2방향 (±Z)</option>
+<option value="px">+X</option><option value="nx">−X</option><option value="py">+Y</option><option value="ny">−Y</option>
+<option value="pz">+Z</option><option value="nz">−Z</option></select></label>
+<label>가압 방식<select id="policy"><option>팁당 5 N</option><option>중력 배분</option></select></label></div>
+<div id="dynamic"></div>
+<p id="gravity" class="note"></p>
+<p class="note">팁 접근 가능 표면과 1배율 부품의 질량을 사용했습니다. 통과율은 방향별 시험 기준입니다. 마지막 열은 한 조건과 시드에서 선택한 방향을 모두 버틴 비율입니다. 한 방향만 고르면 통과 횟수를 표시합니다. 가상 팁에 대한 시험이며 로봇 팔의 관절은 포함하지 않았습니다.</p>
+</section>
+<details id="details">
+<summary>키프레임별 수치 확인</summary>
+<div class="controls">
+<label>학습 설정<select id="variant"></select></label>
+<label>정렬<select id="order"><option value="frame">시점순</option><option value="lose">ρ 하락순</option><option value="gain">ρ 상승순</option></select></label>
+</div>
+<div id="examples"></div>
+</details>
+<div class="foot note">
+<p>10 mm와 30 mm는 HOT3D 학습 정답을 탐색한 반경입니다. 최종 예측의 거리를 제한하지 않습니다. ‘10 mm 이내 지지’는 모든 대표점이 10 mm 이내이고 1 N을 지지한 비율입니다. 거리 강조는 거리 가중치를 2에서 12로 높인 모델입니다.</p>
+<p id="revision" hidden>처음 세 행은 1차 실험이며 아래 네 행은 추가 실험입니다. ‘후보 추가’는 기존 정답에 HOT3D 모델의 제안 조합을 추가해 훈련했습니다. ‘거리 완화’는 추가 후보를 유지하고 거리 가중치를 2에서 0.4로 내렸습니다. 같은 평가 시연을 다시 확인한 탐색적 결과입니다. 반경별로 11월 27일 C의 평균 검증 ρ가 가장 높았던 설정은 ‘거리 완화’입니다.</p>
+<p>같은 물체를 다룬 한 편의 시연입니다. 시드와 외력 방향은 반복 시험이며 별도의 시연으로 세지 않습니다.</p>
+</div>
+</main>
+<script type="application/json" id="records">@@DATA@@</script>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const d=JSON.parse(el('records').textContent)
+el('xlsx').href=d.workbook
+el('revision').hidden=!d.extra
+for(const [href,caption] of d.supplements){
+ const link=document.createElement('a')
+ link.href=href
+ link.textContent=caption
+ el('xlsx').before(link)
+}
+for(const m of d.models)el('variant').add(new Option(m,m))
+el('variant').value=d.extra?'30 mm 거리 완화':'30 mm'
+const mean=(data,fn)=>data.reduce((s,r)=>s+fn(r),0)/data.length
+const fmt=(v,places=3)=>v.toFixed(places)
+const pc=x=>(100*x).toFixed(1)+'%'
+const sign=(v,n=1)=>(Math.abs(v)<0.5*10**-n?'':v<0?'−':'+')+Math.abs(v).toFixed(n)
+const pair=(a,b,f=fmt)=>'<span class="pair"><strong class="b">'+f(a)+'</strong><span class="sep">→</span><strong class="a">'+f(b)+'</strong></span>'
+const diff=(v,unit,n=1)=>'<b class="hi '+(Math.abs(v)<1e-6?'':v>0?'up':'down')+'">'+sign(v,n)+unit+'</b>'
+function table(key,head,rows) {
+ if(!rows.length){el(key).textContent='해당 조건이 없습니다.';return}
+ el(key).innerHTML='<table><thead><tr>'+head.map(t=>'<th scope="col">'+t+'</th>').join('')+
+ '</tr></thead><tbody>'+rows.map((row,i)=>'<tr'+(i===3&&key!=='examples'?' class="set"':'')+'>'+
+ row.map((c,j)=>'<td data-label="'+head[j]+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function grouped(items){
+ const cases=new Map()
+ for(const r of items){
+  const name=r.slice(1,4).join(' · ')
+  if(!cases.has(name))cases.set(name,[])
+  cases.get(name).push(r)
+ }
+ return Array.from(cases,([key,group])=>({key,pre:mean(group,v=>v[7]),post:mean(group,v=>v[8]),delta:mean(group,v=>v[9]),m0:mean(group,v=>v[10]),m1:mean(group,v=>v[11])}))
+}
+function update(){
+ const pick=id=>el(id).value
+ const subset=r=>(pick('points')==='all'||r[3]===pick('points'))&&(pick('seed')==='all'||r[4]===Number(pick('seed')))&&(pick('part')==='all'||r[2].startsWith(pick('part')))
+ const current=d.static.filter(r=>subset(r)&&r[5]===pick('surface'))
+ const sim=d.trials.filter(r=>subset(r)&&r[5]===pick('policy'))
+ const axes={six:[0,1,2,3,4,5],horizontal:[0,1,2,3],vertical:[4,5],px:[0],nx:[1],py:[2],ny:[3],pz:[4],nz:[5]}[pick('axisGroup')]
+ const nDir=axes.length
+ const fields=[],summary=[]
+ const seeds=pick('seed')==='all'?3:1
+ for(const m of d.models){
+  const rows=current.filter(r=>r[0]===m)
+  const calc=k=>mean(rows,r=>r[k])
+  const a=calc(7),b=calc(8),g=grouped(rows),up=g.filter(q=>q.delta>1e-6).length,down=g.filter(q=>q.delta< -1e-6).length
+  fields.push([m,pair(a,b),diff(b-a,'',3),a?diff(100*(b/a-1),'%'):'—',up+' / '+down+' / '+(g.length-up-down),
+   pair(calc(10),calc(11),x=>fmt(x,1)),pair(calc(13),calc(14),pc)])
+  if(m===pick('variant')&&el('details').open){
+   if(pick('order')!=='frame')g.sort((x,y)=>(pick('order')==='lose'?1:-1)*(x.delta-y.delta))
+   table('examples',['시점 · 부품 · 점 수','평균 ρ 전후','ρ 차이','최대 거리 전후 (mm)'],g.map(x=>[x.key,pair(x.pre,x.post),diff(x.delta,'',3),pair(x.m0,x.m1,z=>fmt(z,1))]))
+  }
+ }
+ table('static',['학습 설정','평균 ρ 전후','ρ 차이','ρ 변화율','상승 / 하락 / 동일','최대 거리 전후 (mm)','10 mm 이내 지지'],fields)
+ const count=current.length/d.models.length/seeds
+ el('description').textContent=count+'조건 · 각 행의 상승, 하락, 동일은 같은 시점과 부품, 점 수에서 ρ를 비교한 횟수입니다.'+(seeds===3?' 시드 3·17·37의 평균값으로 판정했습니다.':'')
+ let foot=[]
+ for(const part of ['다리','상판']){
+  const rows=sim.filter(r=>r[2].startsWith(part)).map(r=>{
+   const dirs=axes.map(k=>r[k+8])
+   const hits=index=>dirs.filter(change=>change.split(' → ')[index]==='1').length
+   const before=hits(0),after=hits(1)
+   if(nDir===6&&(r[6]!==before||r[7]!==after))throw Error('방향별 합계가 다릅니다.')
+   return [...r.slice(0,6),before,after,...dirs]
+  })
+  if(!rows.length)continue
+  const zero=rows.every(r=>!r[6]&&!r[7])
+  const trials=rows.length*nDir/d.models.length
+  const n=trials/(seeds*nDir)
+  foot.push(part+' '+n+'조건 × '+seeds+'시드 × '+nDir+'방향 = 모델당 '+trials+'회'+(zero?' 모두 실패':''))
+  if(zero&&pick('part')==='all')continue
+  for(const m of d.models){
+   const g=rows.filter(r=>r[0]===m),pass=k=>mean(g,r=>r[k]/nDir)
+   const a=pass(6),b=pass(7)
+   const changes=g.flatMap(r=>r.slice(8)),lost=changes.filter(v=>v==='1 → 0').length,won=changes.filter(v=>v==='0 → 1').length
+   if(Math.abs((a-b)*trials-lost+won)>1e-6)throw Error('잘못된 시험 기록')
+   summary.push([m,part,pair(a,b,pc),diff(100*(b-a),'%p'),lost+'회',won+'회',
+    nDir===1?pair(Math.round(a*trials),Math.round(b*trials),x=>x+'회'):
+    pair(mean(g,r=>+(r[6]===nDir)),mean(g,r=>+(r[7]===nDir)),pc)])
+  }
+ }
+ table('dynamic',['학습 설정','부품','통과율 전후','차이','통과 → 실패','실패 → 통과',nDir===1?'통과 횟수':nDir+'방향 모두'],summary)
+ el('gravity').textContent=foot.join('　·　')
+}
+for(const node of document.querySelectorAll('select'))node.onchange=update
+el('details').ontoggle=update
+update()
+</script>
+</body>
+</html>
